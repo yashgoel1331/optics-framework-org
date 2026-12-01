@@ -1,0 +1,4 @@
+test_case,test_step
+Suite Setup,Open
+Page check,Check
+Suite Teardown,Close

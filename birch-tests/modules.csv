@@ -1,0 +1,4 @@
+module_name,module_step,param_1,param_2
+Open,Launch App,http://127.0.0.1:8766/index.html
+Check,Assert Presence,Ready for testing,1
+Close,Close And Terminate App

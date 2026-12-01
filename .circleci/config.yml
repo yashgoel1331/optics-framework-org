@@ -1,0 +1,42 @@
+version: 2.1
+
+parameters:
+  scenario:
+    type: enum
+    enum: [passing, failing, startup-failure]
+    default: passing
+
+jobs:
+  optics-web:
+    docker:
+      - image: python:3.12-bookworm
+    steps:
+      - checkout
+      - run:
+          name: Install Optics and the browser
+          command: |
+            pip install "optics-framework[playwright]"
+            python -m playwright install --with-deps chromium
+      - run:
+          name: Prepare validation scenario
+          command: python validation-fixture/prepare.py << pipeline.parameters.scenario >>
+      - run:
+          name: Serve validation fixture
+          command: python -m http.server 8766 --bind 127.0.0.1 --directory validation-fixture
+          background: true
+      - run:
+          name: Wait for validation fixture
+          command: python validation-fixture/prepare.py wait
+      - run:
+          name: Run the suite
+          command: optics execute birch-tests
+      - store_test_results:
+          path: birch-tests/execution_output
+      - store_artifacts:
+          path: birch-tests/execution_output
+          destination: optics-output
+
+workflows:
+  optics:
+    jobs:
+      - optics-web
