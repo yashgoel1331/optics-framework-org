@@ -9,3 +9,4 @@ elements_sources:
   - playwright_page_source: {enabled: true}
   - playwright_screenshot: {enabled: true}
 file_log: true
+junit_ci: true

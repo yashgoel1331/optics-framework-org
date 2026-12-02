@@ -21,5 +21,9 @@ elif scenario == 'failing':
     modules.write_text(modules.read_text().replace('Ready for testing', 'This heading does not exist'))
 elif scenario == 'startup-failure':
     Path('birch-tests/test_cases.csv').rename('birch-tests/test_cases.unrecognized')
+elif scenario == 'missing-report':
+    output = Path('birch-tests/execution_output')
+    output.mkdir()
+    (output / 'ci').write_text('occupied')
 elif scenario != 'passing':
     raise SystemExit(f'Unknown scenario: {scenario}')

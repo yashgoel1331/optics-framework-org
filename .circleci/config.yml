@@ -3,7 +3,7 @@ version: 2.1
 parameters:
   scenario:
     type: enum
-    enum: [passing, failing, startup-failure]
+    enum: [passing, failing, startup-failure, missing-report]
     default: passing
 
 jobs:
@@ -15,7 +15,7 @@ jobs:
       - run:
           name: Install Optics and the browser
           command: |
-            pip install "optics-framework[playwright]"
+            pip install "optics-framework[playwright] @ git+https://github.com/yashgoel1331/optics-framework.git@77bb1f77804580abb47bbfa020eece6bbb75b3f1"
             python -m playwright install --with-deps chromium
       - run:
           name: Prepare validation scenario
@@ -31,22 +31,11 @@ jobs:
           name: Run the suite
           command: optics execute birch-tests
       - run:
-          name: Prepare CircleCI test results
+          name: Require CircleCI test results
           when: always
-          command: |
-            python - \<<'PY'
-            from pathlib import Path
-            import xml.etree.ElementTree as ET
-
-            report = ET.parse("birch-tests/execution_output/junit_output.xml")
-            for case in report.iter("testcase"):
-                for keyword in list(case.findall("kw")):
-                    case.remove(keyword)
-            Path("circleci-test-results").mkdir(exist_ok=True)
-            report.write("circleci-test-results/junit.xml", encoding="utf-8", xml_declaration=True)
-            PY
+          command: test -s birch-tests/execution_output/ci/junit_output.xml
       - store_test_results:
-          path: circleci-test-results
+          path: birch-tests/execution_output/ci
       - store_artifacts:
           path: birch-tests/execution_output
           destination: optics-output
